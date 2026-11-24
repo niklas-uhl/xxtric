@@ -12,10 +12,10 @@
 extern unsigned seed;
 
 // Is nprocs a power-of-2?
-int is_pwr2(int nprocs) 
+inline int is_pwr2(int nprocs) 
 { return ((nprocs != 0) && !(nprocs & (nprocs - 1))); }
 
-GraphElem pwr2(GraphElem num)
+inline GraphElem pwr2(GraphElem num)
 {
   if (!((num != 0) && !(num & (num - 1))))
     return std::pow(2, std::ceil(log2(num)));
@@ -23,7 +23,7 @@ GraphElem pwr2(GraphElem num)
 }
 
 // round to multiple of mult
-GraphElem roundUp(GraphElem num, GraphElem mult)
+inline GraphElem roundUp(GraphElem num, GraphElem mult)
 {
     if (mult == 0)
         return num;
@@ -34,7 +34,7 @@ GraphElem roundUp(GraphElem num, GraphElem mult)
 }
 
 // return unint32_t seed
-GraphElem reseeder(unsigned initseed)
+inline GraphElem reseeder(unsigned initseed)
 {
     std::seed_seq seq({initseed});
     std::vector<std::uint32_t> seeds(1);
@@ -45,7 +45,7 @@ GraphElem reseeder(unsigned initseed)
 
 // Linear partitioning from Skiena's book (n-elements into k-parts)
 // https://stackoverflow.com/questions/7938809/how-to-understand-the-dynamic-programming-solution-in-linear-partitioning
-void linear_partition_table(GraphElem* seq, GraphElem n, GraphElem k, GraphElem* table, GraphElem* sol)
+inline void linear_partition_table(GraphElem* seq, GraphElem n, GraphElem k, GraphElem* table, GraphElem* sol)
 {
     for (GraphElem i = 0; i < n; i++)
         table[i*k] = seq[i] + ((i > 0)? table[(i-1)*k]: 0);
@@ -78,7 +78,7 @@ void linear_partition_table(GraphElem* seq, GraphElem n, GraphElem k, GraphElem*
 }
 
 // Linear partitioning from Skiena's book (n-elements into k-parts)
-void linear_partition(GraphElem* seq, GraphElem n, GraphElem k, GraphElem* bins)
+inline void linear_partition(GraphElem* seq, GraphElem n, GraphElem k, GraphElem* bins)
 {
     if (k <= 0)
         return;
@@ -434,19 +434,19 @@ class LCG
 #else
 #ifdef USE_SPINLOCK 
 #include <atomic>
-std::atomic_flag lkd_ = ATOMIC_FLAG_INIT;
+inline std::atomic_flag lkd_ = ATOMIC_FLAG_INIT;
 #else
 #include <mutex>
-std::mutex mtx_;
+inline std::mutex mtx_;
 #endif
-void lock() {
+inline void lock() {
 #ifdef USE_SPINLOCK 
     while (lkd_.test_and_set(std::memory_order_acquire)) { ; } 
 #else
     mtx_.lock();
 #endif
 }
-void unlock() { 
+inline void unlock() { 
 #ifdef USE_SPINLOCK 
     lkd_.clear(std::memory_order_release); 
 #else

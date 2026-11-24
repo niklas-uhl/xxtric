@@ -13,8 +13,14 @@
 #include <map>
 #include <unordered_map>
 #include <unordered_set>
+#include <cassert>
+#include <unistd.h>
 
-unsigned seed;
+// katric: self-contained (main.cpp included these before graph.hpp)
+#include "deftypes.hpp"
+#include "utils.hpp"
+
+inline unsigned seed; // katric: inline (includable from several TUs)
 
 struct Edge
 {
