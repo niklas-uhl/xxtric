@@ -66,7 +66,7 @@ class TriangleCounting
       GraphElem e0, e1;
       g_->edge_range(i, e0, e1);
 
-      if ((e0 + 1) == e1)
+      if ((e1 - e0) < 2) // katric: also degree 0 (was (e0 + 1) == e1, which read edge e1-1 out of range)
         continue;
 
       Edge const& edge_s = g_->get_edge(e0);
@@ -92,7 +92,7 @@ class TriangleCounting
       g_->edge_range(i, e0, e1);
       const GraphElem global_i = g_->local_to_global(i);
 
-      if ((e0 + 1) == e1)
+      if ((e1 - e0) < 2) // katric: also degree 0 (was (e0 + 1) == e1, which read edge e1-1 out of range)
         continue;
 
       for (GraphElem m = e0; m < e1-1; m++)
@@ -156,7 +156,7 @@ class TriangleCounting
       g_->edge_range(i, e0, e1);
       const GraphElem global_i = g_->local_to_global(i);
 
-      if ((e0 + 1) == e1)
+      if ((e1 - e0) < 2) // katric: also degree 0 (was (e0 + 1) == e1, which read edge e1-1 out of range)
         continue;
 
       for (GraphElem m = e0; m < e1-1; m++)
@@ -256,6 +256,9 @@ class TriangleCounting
 
     ///bufsize_ = ((nghosts_*2) < bufsize) ? (nghosts_*2) : bufsize;
     bufsize_ = ((nghosts_*2 < bufsize) || (bufsize == -1)) ? nghosts_*2 : bufsize;
+    // katric: a message needs room for a vertex, one neighbour and the -1 marker, else count() never ends (one remote
+    // wedge gives bufsize_ 2, e.g. triangle.metis on 4 ranks); as in TriC's hashfastric2.hpp and inbufastric.hpp
+    bufsize_ = MAX(bufsize_, GraphElem{3});
 
     MPI_Allreduce(MPI_IN_PLACE, &bufsize_, 1, MPI_GRAPH_TYPE, MPI_MAX, comm_);
 
@@ -407,7 +410,7 @@ class TriangleCounting
         g_->edge_range(i, e0, e1);
         GraphElem global_i = g_->local_to_global(i);
 
-        if ((e0 + 1) == e1)
+        if ((e1 - e0) < 2) // katric: also degree 0 (was (e0 + 1) == e1, which read edge e1-1 out of range)
           continue;
 
         for (GraphElem m = e0; m < e1-1; m++)

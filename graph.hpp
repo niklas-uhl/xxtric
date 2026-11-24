@@ -96,8 +96,7 @@ class Graph
           parts_.clear();
         }
 
-        void operator delete(void* ptr, size_t size) { free(ptr); }
-        void operator delete[](void* ptr, size_t size) { free(ptr); }
+        // katric: removed operator delete / delete[] that called free() on memory from the global operator new
          
         // update vertex partition information
         void repart(std::vector<GraphElem> const& parts)
