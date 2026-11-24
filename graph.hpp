@@ -20,6 +20,8 @@
 #include "deftypes.hpp"
 #include "utils.hpp"
 
+namespace xxtric { // katric: all of xxtric in a namespace (no clashes with other competitors)
+
 inline unsigned seed; // katric: inline (includable from several TUs)
 
 struct Edge
@@ -1378,5 +1380,7 @@ class GenerateRGG
         MPI_Comm comm_;
         int nprocs_, rank_, up_, down_;
 };
+
+}  // namespace xxtric (katric)
 
 #endif

@@ -6,8 +6,16 @@
 #include <utility>
 #include <cstring>
 #include <cinttypes>
+// katric: hoisted from below (all includes before namespace xxtric)
+#include <atomic>
+#include <mutex>
+#if defined(COMPRESS_COMM_BUFFERS)
+#include "lz4.h"
+#endif
 
 #include "deftypes.hpp"
+
+namespace xxtric { // katric: all of xxtric in a namespace (no clashes with other competitors)
 
 extern unsigned seed;
 
@@ -138,7 +146,6 @@ inline void linear_partition(GraphElem* seq, GraphElem n, GraphElem k, GraphElem
 
 /// Compression
 #if defined(COMPRESS_COMM_BUFFERS)
-#include "lz4.h"
 
 template <typename T>
 class Compress
@@ -433,10 +440,8 @@ class LCG
 #ifdef USE_OPENMP_LOCK
 #else
 #ifdef USE_SPINLOCK 
-#include <atomic>
 inline std::atomic_flag lkd_ = ATOMIC_FLAG_INIT;
 #else
-#include <mutex>
 inline std::mutex mtx_;
 #endif
 inline void lock() {
@@ -454,5 +459,7 @@ inline void unlock() {
 #endif
 }
 #endif
+
+}  // namespace xxtric (katric)
 
 #endif // UTILS

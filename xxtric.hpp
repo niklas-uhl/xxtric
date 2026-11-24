@@ -14,6 +14,8 @@
 #include <stdexcept>
 #include <string> 
 
+namespace xxtric { // katric: all of xxtric in a namespace (no clashes with other competitors)
+
 #ifndef TAG_DATA
 #define TAG_DATA  (100)
 #endif
@@ -914,4 +916,6 @@ class TriangleCounting
 #endif
     MPI_Comm comm_;
 };
+}  // namespace xxtric (katric)
+
 #endif

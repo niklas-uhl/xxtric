@@ -4,6 +4,8 @@
 
 #include <mpi.h>
 
+namespace xxtric { // katric: all of xxtric in a namespace (no clashes with other competitors)
+
 #define PI                          (3.14159)
 #define MAX_PRINT_NEDGE             (100000)
 
@@ -52,5 +54,7 @@ const MPI_Datatype MPI_WEIGHT_TYPE = MPI_DOUBLE;
 #ifndef DEFAULT_BUF_SIZE
 #define DEFAULT_BUF_SIZE   (8000)
 #endif
+
+}  // namespace xxtric (katric)
 
 #endif 
