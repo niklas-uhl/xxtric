@@ -3,6 +3,9 @@
 #define XXTRIC_HPP
 
 #include "graph.hpp"
+#include "vertex_ranges.hpp" // katric
+
+#include <optional>
 
 #include <numeric>
 #include <utility>
@@ -31,7 +34,7 @@ class TriangleCounting
 {
   public:
 
-    TriangleCounting(Graph* g, const GraphElem bufsize): 
+    TriangleCounting(Graph* g, const GraphElem bufsize, bool sparse_ranges = false): 
       g_(g), sbuf_ctr_(nullptr), sbuf_(nullptr), rbuf_(nullptr), 
       pdegree_(0), sreq_(nullptr), erange_(nullptr), vcount_(nullptr), ntriangles_(0), 
       nghosts_(0), out_nghosts_(0), in_nghosts_(0), pindex_(0), prev_m_(nullptr), 
@@ -53,7 +56,11 @@ class TriangleCounting
     const GraphElem nv = g_->get_nv();
 
     vcount_ = new GraphElem[lnv]();
-    erange_ = new GraphElem[nv*2]();
+    // katric: --xxtric-sparse-ranges (vertex_ranges.hpp) replaces the global erange_
+    if (sparse_ranges)
+      ranges_.emplace(g_);
+    else
+      erange_ = new GraphElem[nv*2]();
     GraphElem *send_count  = new GraphElem[size_]();
     recv_count_  = new GraphElem[size_]();
 
@@ -61,7 +68,7 @@ class TriangleCounting
 
     // store edge ranges
     GraphElem base = g_->get_base(rank_);
-    for (GraphElem i = 0; i < lnv; i++)
+    for (GraphElem i = 0; !sparse_ranges && i < lnv; i++) // katric: skipped with sparse_ranges
     {
       GraphElem e0, e1;
       g_->edge_range(i, e0, e1);
@@ -78,7 +85,8 @@ class TriangleCounting
     
     MPI_Barrier(comm_);
     
-    MPI_Allreduce(MPI_IN_PLACE, erange_, nv*2, MPI_GRAPH_TYPE, 
+    if (!sparse_ranges) // katric
+      MPI_Allreduce(MPI_IN_PLACE, erange_, nv*2, MPI_GRAPH_TYPE, 
         MPI_SUM, comm_);
 
 #if defined(USE_OPENMP)
@@ -322,6 +330,7 @@ class TriangleCounting
       delete []stat_;
       delete []vcount_;
       delete []erange_;
+      ranges_.reset(); // katric
 
 #if defined(RECV_MAP)
       rmap_.clear();
@@ -571,23 +580,27 @@ class TriangleCounting
     }
 #endif
 
+    // katric: erange_[x*2] and erange_[x*2+1], or their sparse counterparts
+    inline GraphElem range_min(GraphElem x) const { return ranges_ ? ranges_->min(x) : erange_[x*2]; }
+    inline GraphElem range_max(GraphElem x) const { return ranges_ ? ranges_->max(x) : erange_[x*2+1]; }
+
     inline bool edge_between_range(GraphElem const& x, GraphElem const& y) const
     {
-      if ((y >= erange_[x*2]) && (y <= erange_[x*2+1]))
+      if ((y >= range_min(x)) && (y <= range_max(x))) // katric: range_min/max
         return true;
       return false;
     }
          
     inline bool edge_above_min(GraphElem x, GraphElem y) const
     {
-      if (y >= erange_[x*2])
+      if (y >= range_min(x)) // katric
         return true;
       return false;
     }
 
     inline bool edge_within_max(GraphElem x, GraphElem y) const
     {
-      if (y <= erange_[x*2+1])
+      if (y <= range_max(x)) // katric
         return true;
       return false;
     }
@@ -903,6 +916,7 @@ class TriangleCounting
 
     GraphElem ntriangles_, bufsize_, nghosts_, out_nghosts_, in_nghosts_, pdegree_, rdegree_;
     GraphElem *sbuf_, *rbuf_, *recv_count_, *prev_k_, *prev_m_, *sbuf_ctr_, *vcount_, *erange_;
+    std::optional<VertexRanges> ranges_; // katric: --xxtric-sparse-ranges
     MPI_Request *sreq_, *rreq_;
     char *stat_;
    
